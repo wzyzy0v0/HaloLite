@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HaloLite.Linux.Gui.Pages.SyncPage">
+  <ScrollViewer>
+    <StackPanel Margin="28,24" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
+
+      <TextBlock Classes="pageTitle" Text="歌词同步" />
+
+      <!-- 状态 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="状态" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="设备" />
+              <TextBlock x:Name="StatusDevice" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="播放器" />
+              <TextBlock x:Name="StatusPlayer" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="当前歌曲" />
+              <TextBlock x:Name="StatusTrack" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="当前歌词" />
+              <TextBlock x:Name="StatusLyric" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="引擎状态" />
+              <TextBlock x:Name="StatusState" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 同步开关 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="同步" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="推送到屏幕" />
+                <TextBlock Classes="rowSub" Text="关闭后引擎继续运行，只是不再刷新像素屏" />
+              </StackPanel>
+              <ToggleSwitch x:Name="PushSwitch" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="无歌词时显示歌名" />
+                <TextBlock Classes="rowSub" Text="长歌名自动滚动" />
+              </StackPanel>
+              <ToggleSwitch x:Name="TitleSwitch" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="封面色同步氛围灯" />
+                <TextBlock Classes="rowSub" Text="切歌时从专辑封面提取主色" />
+              </StackPanel>
+              <ToggleSwitch x:Name="AmbientSyncSwitch" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="封面色同步文字色" />
+                <TextBlock Classes="rowSub" Text="像素屏文字颜色跟随封面主色" />
+              </StackPanel>
+              <ToggleSwitch x:Name="ScreenSyncSwitch" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 封面联动氛围灯 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="封面联动氛围灯" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="联动灯效" />
+                <TextBlock Classes="rowSub" Text="仅呼吸 / 静态支持封面单色（与 Windows 版一致）" />
+              </StackPanel>
+              <ComboBox x:Name="AlbumEffectCombo" Grid.Column="1" Width="180" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="rowTitle" Text="联动亮度" />
+              <ComboBox x:Name="AlbumBrightnessCombo" Grid.Column="1" Width="180" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="rowTitle" Text="联动速度" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Slider x:Name="AlbumSpeedSlider" Width="180" Minimum="1" Maximum="10" TickFrequency="1" />
+                <TextBlock x:Name="AlbumSpeedValue" Classes="rowSub" Width="36" TextAlignment="Right" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 显示 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="显示" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="文字颜色" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <TextBox x:Name="TextColorHex" Width="92" PlaceholderText="#66AFFF" />
+                  <Border x:Name="TextColorPreview" Width="26" Height="26" CornerRadius="13" Margin="8,0,0,0"
+                          BorderThickness="1" BorderBrush="{DynamicResource AdwCardBorder}" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+              <Panel x:Name="TextColorSwatches" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="rowTitle" Text="歌词布局" />
+              <ComboBox x:Name="LayoutCombo" Grid.Column="1" Width="180" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="歌词偏移" />
+                <TextBlock Classes="rowSub" Text="正数提前显示，负数延后" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Slider x:Name="OffsetSlider" Width="180" Minimum="-2000" Maximum="2000" TickFrequency="100" />
+                <TextBlock x:Name="OffsetValue" Classes="rowSub" Width="76" TextAlignment="Right" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="暂停后切回场景" />
+                <TextBlock Classes="rowSub" Text="停止播放一段时间后恢复场景画面" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox x:Name="RestoreDelayCombo" Width="110" Margin="0,0,8,0" />
+                <ComboBox x:Name="RestoreSceneCombo" Width="130" />
+              </StackPanel>
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 播放器 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="播放器" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="跟随的播放器" />
+                <TextBlock Classes="rowSub" Text="自动 = 跟随当前正在播放的 MPRIS 播放器" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox x:Name="PlayerCombo" Width="240" Margin="0,0,8,0" />
+                <Button x:Name="RefreshPlayersBtn" Classes="flat" Content="刷新" />
+              </StackPanel>
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <TextBlock x:Name="StatusLine" Classes="rowSub" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

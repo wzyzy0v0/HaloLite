@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HaloLite.Linux.Gui.Pages.DevicePage">
+  <ScrollViewer>
+    <StackPanel Margin="28,24" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
+
+      <TextBlock Classes="pageTitle" Text="设备" />
+
+      <!-- 设备信息 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="设备信息" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="型号" />
+              <TextBlock x:Name="DeviceProduct" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="路径" />
+              <TextBlock x:Name="DevicePath" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="120,*,Auto">
+              <TextBlock Classes="rowTitle" Text="全部接口" />
+              <TextBlock x:Name="DeviceProbe" Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="—" />
+              <Button x:Name="RefreshProbeBtn" Classes="flat" Grid.Column="2" Content="刷新" VerticalAlignment="Center" />
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 发送文字 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="发送文字" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBox x:Name="SendTextBox" PlaceholderText="输入要显示的文字（最多 16 字）" VerticalAlignment="Center" />
+              <ComboBox x:Name="SendLayoutCombo" Grid.Column="1" Width="130" Margin="8,0" VerticalAlignment="Center" />
+              <Button x:Name="SendTextBtn" Classes="accent" Grid.Column="2" Content="发送" VerticalAlignment="Center" />
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 数据 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="数据" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="歌词缓存" />
+                <TextBlock x:Name="CacheInfo" Classes="rowSub" Text="—" />
+              </StackPanel>
+              <Button x:Name="ClearCacheBtn" Classes="flat" Grid.Column="1" Content="清空缓存" VerticalAlignment="Center" />
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 关于 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="关于" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="版本" />
+              <TextBlock Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="HaloLite 1.0.3 · Linux GUI（Avalonia / Adwaita 风格）" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="120,*">
+              <TextBlock Classes="rowTitle" Text="项目地址" />
+              <TextBlock Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="github.com/wzyzy0v0/HaloLite" />
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="120,*,Auto,Auto">
+              <TextBlock Classes="rowTitle" Text="许可协议" />
+              <TextBlock Classes="rowSub" Grid.Column="1" VerticalAlignment="Center" Text="EULA 与 MIT 开源许可" />
+              <Button x:Name="EulaBtn" Classes="flat" Grid.Column="2" Content="查看 EULA" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <Button x:Name="LicenseBtn" Classes="flat" Grid.Column="3" Content="查看开源许可" VerticalAlignment="Center" />
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <TextBlock x:Name="StatusLine" Classes="rowSub" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

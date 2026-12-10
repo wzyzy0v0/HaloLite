@@ -3,6 +3,8 @@
     <Project Path="src/HaloLite.Cli/HaloLite.Cli.csproj" />
     <Project Path="src/HaloLite.Core/HaloLite.Core.csproj" />
     <Project Path="src/HaloLite.Host/HaloLite.Host.csproj" />
+    <Project Path="src/HaloLite.Linux/HaloLite.Linux.csproj" />
+    <Project Path="src/HaloLite.Linux.Gui/HaloLite.Linux.Gui.csproj" />
     <Project Path="src/HaloLite/HaloLite.csproj">
       <Platform Project="x64" />
     </Project>

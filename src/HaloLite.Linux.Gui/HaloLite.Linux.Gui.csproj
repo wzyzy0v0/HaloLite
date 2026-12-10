@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HaloLite Linux 版的图形界面（Avalonia），设计语言按 GNOME Adwaita 的度量复刻：
+    中性底色、明暗对比、卡片圆角 12、行高与间距走 Adwaita 档位，不跟随宿主桌面环境变形。
+    引擎与平台层源码直接链接 HaloLite.Linux 项目（不含其 Program.cs），与 CLI 共用同一套实现。
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>halolite-gui</AssemblyName>
+    <RootNamespace>HaloLite.Linux.Gui</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Description>漫步者花再 Halo PixelBar 轻量控制器（Linux 图形界面）</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\HaloLite.Core\Protocol\HaloProtocol.cs" Link="Shared\HaloProtocol.cs" />
+    <Compile Include="..\HaloLite.Core\Protocol\HaloTypes.cs" Link="Shared\HaloTypes.cs" />
+    <Compile Include="..\HaloLite.Core\Lyrics\LyricSplitter.cs" Link="Shared\LyricSplitter.cs" />
+    <Compile Include="..\HaloLite.Core\Lyrics\LyricsService.cs" Link="Shared\LyricsService.cs" />
+    <Compile Include="..\HaloLite.Linux\Hid\*.cs" LinkBase="Platform\Hid" />
+    <Compile Include="..\HaloLite.Linux\Media\*.cs" LinkBase="Platform\Media" />
+    <Compile Include="..\HaloLite.Linux\Engine\*.cs" LinkBase="Platform\Engine" />
+  </ItemGroup>
+
+  <!-- 许可文件随程序分发（设备页「关于」提供查看入口）；deb 包另在 /usr/share/doc/halolite/ 放一份 -->
+  <ItemGroup>
+    <Content Include="..\..\LICENSE" Link="docs\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\EULA.txt" Link="docs\EULA.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Lyricify.Lyrics.Helper" Version="0.2.1" />
+    <PackageReference Include="Tmds.DBus" Version="0.95.2" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+  </ItemGroup>
+
+</Project>

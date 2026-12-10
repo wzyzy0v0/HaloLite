@@ -1,0 +1,8 @@
+#!/bin/sh
+# HaloLite AppImage 入口：默认打开图形界面；第一个参数为 cli 时转命令行版。
+HERE="$(dirname "$(readlink -f "$0")")"
+if [ "$1" = "cli" ]; then
+  shift
+  exec "$HERE/usr/opt/halolite/halolite" "$@"
+fi
+exec "$HERE/usr/opt/halolite/halolite-gui" "$@"

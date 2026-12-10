@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=HaloLite
+Comment=漫步者花再 Halo 像素屏控制器
+Exec=/usr/bin/halolite-gui
+Icon=halolite
+Terminal=false
+Categories=AudioVideo;Utility;
+Keywords=halo;pixelbar;lyrics;edifier;

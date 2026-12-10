@@ -1,0 +1,6 @@
+# HaloLite Linux 版：允许当前登录用户访问花再 Halo PixelBar 的 hidraw 控制接口。
+# 安装：sudo cp 99-halolite.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules
+# 然后重新插拔设备（或 sudo udevadm trigger）。
+# VID 2D99（漫步者花再），PID A160 / A106。
+KERNEL=="hidraw*", ATTRS{idVendor}=="2d99", ATTRS{idProduct}=="a160", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="2d99", ATTRS{idProduct}=="a106", TAG+="uaccess"

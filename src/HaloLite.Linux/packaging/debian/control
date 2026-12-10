@@ -1,0 +1,11 @@
+Package: halolite
+Version: 1.0.3-5
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: wzyzy0v0 <https://github.com/wzyzy0v0/HaloLite>
+Depends: libc6, libicu78 | libicu77 | libicu76 | libicu75 | libicu74 | libicu73 | libicu72 | libicu71 | libicu70 | libicu68 | libicu67, libfontconfig1, libfreetype6, libx11-6, libxrandr2, libxi6, libxcursor1, libxkbcommon0, libgl1
+Description: Edifier Halo PixelBar controller for Linux
+ Lightweight controller for the Edifier Halo PixelBar / Soundbar:
+ HID control over hidraw, MPRIS lyrics sync, ambient light and
+ hardware volume, with an Avalonia GUI in the Adwaita style.

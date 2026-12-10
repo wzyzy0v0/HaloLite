@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HaloLite 的 Linux 移植：CLI + 常驻 daemon（歌词同步）。
+    复用 Core 中与平台无关的源码（HID 协议、歌词拆分、歌词服务），不引用 Core 项目本身
+    （Core 目标框架为 net10.0-windows，且含有 SMTC / WinRT / Windows HID 实现）。
+    平台差异在本项目内实现：hidraw 直连、MPRIS (D-Bus) 媒体监听、ImageSharp 封面取色。
+    本文件中的 TargetFramework 覆盖仓库根 Directory.Build.props 的 Windows 目标框架。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>halolite</AssemblyName>
+    <RootNamespace>HaloLite.Linux</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Description>漫步者花再 Halo PixelBar 轻量控制器（Linux 版）</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\HaloLite.Core\Protocol\HaloProtocol.cs" Link="Shared\HaloProtocol.cs" />
+    <Compile Include="..\HaloLite.Core\Protocol\HaloTypes.cs" Link="Shared\HaloTypes.cs" />
+    <Compile Include="..\HaloLite.Core\Lyrics\LyricSplitter.cs" Link="Shared\LyricSplitter.cs" />
+    <Compile Include="..\HaloLite.Core\Lyrics\LyricsService.cs" Link="Shared\LyricsService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lyricify.Lyrics.Helper" Version="0.2.1" />
+    <PackageReference Include="Tmds.DBus" Version="0.95.2" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+  </ItemGroup>
+
+</Project>

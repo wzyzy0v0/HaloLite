@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HaloLite.Linux.Gui.Pages.LightPage">
+  <ScrollViewer>
+    <StackPanel Margin="28,24" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
+
+      <TextBlock Classes="pageTitle" Text="灯光" />
+
+      <!-- 氛围灯 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="氛围灯" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="rowTitle" Text="氛围灯电源" />
+              <ToggleSwitch x:Name="AmbientPowerSwitch" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="rowTitle" Text="特效" />
+              <ComboBox x:Name="EffectCombo" Grid.Column="1" Width="180" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="颜色" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <TextBox x:Name="AmbientColorHex" Width="92" PlaceholderText="#66AFFF" />
+                  <Border x:Name="AmbientColorPreview" Width="26" Height="26" CornerRadius="13" Margin="8,0,0,0"
+                          BorderThickness="1" BorderBrush="{DynamicResource AdwCardBorder}" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+              <Panel x:Name="AmbientColorSwatches" Grid.Column="1" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="rowTitle" Text="亮度" />
+              <ComboBox x:Name="BrightnessCombo" Grid.Column="1" Width="180" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="rowTitle" Text="速度" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Slider x:Name="SpeedSlider" Width="180" Minimum="1" Maximum="10" TickFrequency="1" />
+                <TextBlock x:Name="SpeedValue" Classes="rowSub" Width="36" TextAlignment="Right" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="AmbientReadback" Classes="rowSub" VerticalAlignment="Center" Text="" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="ReadAmbientBtn" Classes="flat" Content="读取当前颜色" Margin="0,0,8,0" />
+                <Button x:Name="ApplyAmbientBtn" Classes="accent" Content="应用到氛围灯" />
+              </StackPanel>
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 像素屏 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="像素屏" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="屏幕主题色" />
+                <TextBlock Classes="rowSub" Text="场景画面的主色调" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Panel x:Name="ScreenColorSwatches" Margin="0,0,8,0" />
+                <Button x:Name="ApplyScreenColorBtn" Classes="flat" Content="应用" />
+              </StackPanel>
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="rowTitle" Text="与氛围灯同步" />
+                <TextBlock Classes="rowSub" Text="读取氛围灯颜色并设为屏幕主题色" />
+              </StackPanel>
+              <Button x:Name="SyncScreenBtn" Classes="flat" Grid.Column="1" Content="同步" VerticalAlignment="Center" />
+            </Grid></Border>
+            <Border Classes="row last">
+              <StackPanel>
+                <TextBlock Classes="rowTitle" Text="场景" />
+                <WrapPanel x:Name="SceneButtons" Margin="0,8,0,2" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- 音量 -->
+      <StackPanel>
+        <TextBlock Classes="groupTitle" Text="硬件音量" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Slider x:Name="VolumeSlider" Width="220" Minimum="0" Maximum="16" TickFrequency="1" />
+                <TextBlock x:Name="VolumeValue" Classes="rowSub" Width="52" TextAlignment="Right" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="VolumeQueryBtn" Classes="flat" Content="查询" Margin="0,0,8,0" />
+                <Button x:Name="VolumeSetBtn" Classes="accent" Content="设置" />
+              </StackPanel>
+            </Grid></Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <TextBlock x:Name="StatusLine" Classes="rowSub" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
