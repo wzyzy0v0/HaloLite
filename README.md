@@ -21,8 +21,8 @@
 
 ## 使用方法
 
-1. 在 [Releases](../../releases) 下载最新 `HaloLite-v1.0.0-win-x64.zip` 并解压到任意目录。
-2. 运行 `HaloLite.exe`（会自动拉起后台托盘服务 `HaloLite.Host.exe`）。
+1. 在 [Releases](../../releases) 下载最新安装程序 `HaloLite-Setup-v1.0.0-win-x64.exe`，按向导完成安装（支持开始菜单/桌面快捷方式、开机自启和标准卸载）。
+2. 启动 `HaloLite`（会自动拉起后台托盘服务 `HaloLite.Host.exe`）。
 3. 播放音乐即可在音响像素屏看到实时歌词；关闭主窗口后程序会保留在右下角系统托盘继续工作。
 4. 可在「设置」中开启开机自启（仅静默启动 `HaloLite.Host.exe`）。
 
@@ -37,6 +37,9 @@ dotnet test
 # Native AOT 发布（输出到 publish/HaloLite）
 dotnet publish src/HaloLite -c Release -p:Platform=x64 -o publish/HaloLite
 dotnet publish src/HaloLite.Host -c Release -r win-x64 -o publish/HaloLite
+
+# 使用 Inno Setup 6 构建标准安装程序（输出到 release/）
+ISCC.exe installer\HaloLite.iss
 ```
 
 ## 开源致谢
