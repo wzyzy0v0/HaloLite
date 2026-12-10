@@ -195,7 +195,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Image Source="ms-appx:///HaloLite.ico" Width="40" Height="40" VerticalAlignment="Center" />
+                        <Image x:Name="AboutIcon" Width="40" Height="40" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock Text="HaloLite" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock Text="漫步者花再 Halo PixelBar 轻量级 WinUI 3 控制器（SMTC 歌词同步与氛围灯控制）" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />

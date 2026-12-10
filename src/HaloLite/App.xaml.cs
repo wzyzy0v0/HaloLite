@@ -17,11 +17,21 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        UnhandledException += (_, e) =>
+        {
+            try
+            {
+                Directory.CreateDirectory(AppSettings.SettingsDir);
+                File.AppendAllText(Path.Combine(AppSettings.SettingsDir, "ui.log"),
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {e.Exception}\n");
+            }
+            catch { }
+        };
     }
 
-    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        // UI 进程单实例：如果已经打开，尝试将其激活到前台后退出当前重复实例
+        // UI 进程单实例：如果已有主窗口，直接激活到前台后退出
         _uiMutex = new Mutex(initiallyOwned: true, "Global\\HaloLite_UI_SingleInstance", out bool createdNew);
         if (!createdNew)
         {
@@ -35,17 +45,17 @@ public partial class App : Application
             return;
         }
 
-        // 确保后台托盘服务 HaloLite.Host 正在运行
-        await EnsureHostRunningAsync();
-
+        // 先同步创建并显示主窗口（绝不在创建窗口前 await，保证秒开）
         _mainWindow = new MainWindow();
         _mainWindow.Closed += (_, _) =>
         {
             _uiMutex?.Dispose();
-            // 关闭窗口即彻底退出 WinUI 3 进程，释放 100% UI 内存；后台 HaloLite.Host 继续常驻托盘
             Exit();
         };
         _mainWindow.Activate();
+
+        // 后台异步确保 HaloLite.Host 正在运行
+        _ = EnsureHostRunningAsync();
     }
 
     public void ReloadLocalSettings() => Settings = AppSettings.Load();
@@ -65,11 +75,6 @@ public partial class App : Application
         try
         {
             Process.Start(new ProcessStartInfo(hostExe) { UseShellExecute = true });
-            for (int i = 0; i < 15; i++)
-            {
-                await Task.Delay(150);
-                if (await HaloIpc.IsHostRunningAsync()) return;
-            }
         }
         catch { }
     }

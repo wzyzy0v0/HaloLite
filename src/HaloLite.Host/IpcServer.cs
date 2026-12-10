@@ -37,13 +37,13 @@ internal sealed class IpcServer(LyricsEngine engine, Func<AppSettings> getSettin
         {
             try
             {
-                using var reader = new StreamReader(pipe, Encoding.UTF8, leaveOpen: true);
-                using var writer = new StreamWriter(pipe, Encoding.UTF8, leaveOpen: true) { AutoFlush = true };
+                using var reader = new StreamReader(pipe, HaloIpc.Utf8NoBom, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+                using var writer = new StreamWriter(pipe, HaloIpc.Utf8NoBom, leaveOpen: true) { AutoFlush = true };
 
                 var line = await reader.ReadLineAsync(ct).ConfigureAwait(false);
                 if (string.IsNullOrWhiteSpace(line)) return;
 
-                var req = JsonSerializer.Deserialize(line, HaloIpcJsonContext.Default.IpcRequest);
+                var req = JsonSerializer.Deserialize(line.TrimStart('\uFEFF'), HaloIpcJsonContext.Default.IpcRequest);
                 var resp = req is null
                     ? new IpcResponse(false, "无效请求")
                     : await DispatchAsync(req).ConfigureAwait(false);
@@ -51,7 +51,16 @@ internal sealed class IpcServer(LyricsEngine engine, Func<AppSettings> getSettin
                 var json = JsonSerializer.Serialize(resp, HaloIpcJsonContext.Default.IpcResponse);
                 await writer.WriteLineAsync(json.AsMemory(), ct).ConfigureAwait(false);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                try
+                {
+                    using var writer = new StreamWriter(pipe, HaloIpc.Utf8NoBom, leaveOpen: true) { AutoFlush = true };
+                    var err = JsonSerializer.Serialize(new IpcResponse(false, ex.Message), HaloIpcJsonContext.Default.IpcResponse);
+                    await writer.WriteLineAsync(err.AsMemory(), ct).ConfigureAwait(false);
+                }
+                catch { }
+            }
         }
     }
 

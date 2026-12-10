@@ -3,6 +3,7 @@ using HaloLite.Pages;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics;
 using WinRT.Interop;
 
@@ -19,7 +20,10 @@ public sealed partial class MainWindow : Window
 
         var icoPath = Path.Combine(AppContext.BaseDirectory, "HaloLite.ico");
         if (File.Exists(icoPath))
+        {
             AppWindow.SetIcon(icoPath);
+            TitleBarIcon.Source = new BitmapImage(new Uri(icoPath));
+        }
 
         // 按窗口实际 DPI 缩放计算物理像素尺寸（解决高 DPI 屏幕下窗口过窄导致内容裁切）
         var hwnd = WindowNative.GetWindowHandle(this);

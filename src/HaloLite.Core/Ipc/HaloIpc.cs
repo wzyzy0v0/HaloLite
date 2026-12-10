@@ -49,6 +49,7 @@ public partial class HaloIpcJsonContext : JsonSerializerContext;
 public static class HaloIpc
 {
     public const string PipeName = "HaloLite_IPC_v1";
+    public static readonly Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
     public static async Task<IpcResponse> SendAsync(IpcRequest request, int timeoutMs = 1500, CancellationToken ct = default)
     {
@@ -56,8 +57,8 @@ public static class HaloIpc
         {
             await using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
             await client.ConnectAsync(timeoutMs, ct).ConfigureAwait(false);
-            using var writer = new StreamWriter(client, Encoding.UTF8, leaveOpen: true) { AutoFlush = true };
-            using var reader = new StreamReader(client, Encoding.UTF8, leaveOpen: true);
+            using var writer = new StreamWriter(client, Utf8NoBom, leaveOpen: true) { AutoFlush = true };
+            using var reader = new StreamReader(client, Utf8NoBom, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
 
             var reqJson = JsonSerializer.Serialize(request, HaloIpcJsonContext.Default.IpcRequest);
             await writer.WriteLineAsync(reqJson.AsMemory(), ct).ConfigureAwait(false);
@@ -65,7 +66,7 @@ public static class HaloIpc
             if (string.IsNullOrWhiteSpace(respJson))
                 return new IpcResponse(false, "空响应");
 
-            return JsonSerializer.Deserialize(respJson, HaloIpcJsonContext.Default.IpcResponse)
+            return JsonSerializer.Deserialize(respJson.TrimStart('\uFEFF'), HaloIpcJsonContext.Default.IpcResponse)
                 ?? new IpcResponse(false, "响应解析失败");
         }
         catch (TimeoutException)

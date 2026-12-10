@@ -5,6 +5,7 @@ using HaloLite.Core.Ipc;
 using HaloLite.Core.Protocol;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace HaloLite.Pages;
 
@@ -37,6 +38,9 @@ public sealed partial class SettingsPage : Page
         UpdateCacheInfo();
         var ver = typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0] ?? "1.0.0";
         VersionText.Text = $"v{ver}";
+        var icoPath = Path.Combine(AppContext.BaseDirectory, "HaloLite.ico");
+        if (File.Exists(icoPath))
+            AboutIcon.Source = new BitmapImage(new Uri(icoPath));
         _initializing = false;
     }
 
