@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HaloLite.Cli/HaloLite.Cli.csproj" />
+    <Project Path="src/HaloLite.Core/HaloLite.Core.csproj" />
+    <Project Path="src/HaloLite.Host/HaloLite.Host.csproj" />
+    <Project Path="src/HaloLite/HaloLite.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HaloLite.Tests/HaloLite.Tests.csproj" />
+  </Folder>
+</Solution>

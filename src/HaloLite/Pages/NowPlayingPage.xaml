@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="HaloLite.Pages.NowPlayingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="Page_Loaded"
+    Unloaded="Page_Unloaded">
+
+    <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,16,24,24" Spacing="16">
+            <TextBlock Text="正在播放" Style="{ThemeResource TitleTextBlockStyle}" />
+
+            <!-- 像素屏实时预览 -->
+            <Border CornerRadius="12" Padding="20,26" Background="#FF111318" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock
+                        x:Name="PreviewText"
+                        Text="正在连接后台服务..."
+                        FontSize="26"
+                        FontWeight="SemiBold"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        Foreground="#FF66AFFF" />
+                    <TextBlock
+                        x:Name="StatusSubText"
+                        Text="状态：初始化中"
+                        FontSize="12"
+                        TextAlignment="Center"
+                        Foreground="#99FFFFFF" />
+                </StackPanel>
+            </Border>
+
+            <!-- 曲目与连接信息卡片 -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <Grid ColumnSpacing="16" RowSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Name="TrackTitleText" Text="暂无播放曲目" Style="{ThemeResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="TrackMetaText" Text="打开任意支持系统媒体的音乐播放器即可自动同步" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <ToggleSwitch
+                        x:Name="PushToggle"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Header="推送到音响"
+                        OnContent="开"
+                        OffContent="关"
+                        IsOn="True"
+                        MinWidth="0"
+                        Toggled="PushToggle_Toggled" />
+
+                    <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon x:Name="DeviceIcon" Glyph="&#xE7F5;" FontSize="14" VerticalAlignment="Center" />
+                            <TextBlock x:Name="DeviceStatusText" Text="设备检测中..." Style="{ThemeResource CaptionTextBlockStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="AlbumColorPanel" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Border x:Name="AlbumColorDot" Width="12" Height="12" CornerRadius="6" />
+                            <TextBlock x:Name="AlbumColorText" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- 歌词时间偏移与快捷操作 -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="歌词同步微调" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" Content="-500ms" Click="OffsetMinus500_Click" />
+                        <Button Grid.Column="1" Content="-100ms" Click="OffsetMinus100_Click" />
+                        <TextBlock
+                            x:Name="OffsetValueText"
+                            Grid.Column="2"
+                            Text="偏移: 0 ms"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                        <Button Grid.Column="3" Content="+100ms" Click="OffsetPlus100_Click" />
+                        <Button Grid.Column="4" Content="+500ms" Click="OffsetPlus500_Click" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="重置偏移" Click="OffsetReset_Click" />
+                        <Button Content="重新搜索歌词" Click="Refetch_Click" />
+                        <Button Content="立即切回时钟" Click="RestoreClock_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
