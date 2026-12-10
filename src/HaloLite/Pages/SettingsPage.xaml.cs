@@ -178,6 +178,36 @@ public sealed partial class SettingsPage : Page
         UpdateCacheInfo();
     }
 
+    private async void ShowEula_Click(object sender, RoutedEventArgs e)
+    {
+        const string eula = """
+            1. 非官方声明
+            本软件为独立开源社区项目，与漫步者（EDIFIER）及其“花再”品牌无任何关联或官方背书。本软件仅通过本地 USB HID 接口发送显示与灯光控制指令，不读取官方账号凭据，也不涉及固件刷写。
+
+            2. 隐私与数据说明
+            本软件不收集任何个人身份信息或遥测数据。歌词同步仅将当前歌曲名、歌手、专辑与时长发往第三方公开歌词接口，并缓存在本地目录。
+
+            3. 开源许可
+            本软件基于 MIT License 开源，感谢 halo-pixelbar-mcp、HaloPixelToolBox 与 Lyricify-Lyrics-Helper。
+
+            4. 免责声明
+            本软件按“现状”（AS IS）免费提供，不提供任何明示或暗示的担保；使用本软件产生的风险由用户自行承担。
+            """;
+
+        var dialog = new ContentDialog
+        {
+            Title = "用户协议与免责声明",
+            Content = new ScrollViewer
+            {
+                MaxHeight = 340,
+                Content = new TextBlock { Text = eula, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
+            },
+            CloseButtonText = "我知道了",
+            XamlRoot = XamlRoot,
+        };
+        await dialog.ShowAsync();
+    }
+
     private async void ExitAll_Click(object sender, RoutedEventArgs e)
     {
         await HaloIpc.SendAsync(new IpcRequest("exit"));

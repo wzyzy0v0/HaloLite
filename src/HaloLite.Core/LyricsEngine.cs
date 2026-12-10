@@ -50,6 +50,7 @@ public sealed class LyricsEngine : IAsyncDisposable
     private DateTime _lastOpenAttempt = DateTime.MinValue;
     private bool _textMode;
     private TextLayout _currentLayout;
+    private Rgb? _lastScreenColor;
     private string? _lastText;
 
     private TrackInfo? _track;
@@ -148,14 +149,20 @@ public sealed class LyricsEngine : IAsyncDisposable
         return OnPlaybackChangedAsync();
     });
 
-    /// <summary>在引擎队列内安全更新运行参数并按需立即刷新屏幕。</summary>
-    public void UpdateOptions(Action<EngineOptions> update, bool refreshScreen = true) => Post(() =>
+    /// <summary>在引擎队列内安全更新运行参数并按需立即刷新屏幕与封面联动。</summary>
+    public void UpdateOptions(Action<EngineOptions> update, bool refreshScreen = true) => Post(async () =>
     {
         update(_opt);
-        if (!refreshScreen) return Task.CompletedTask;
+        _lastAppliedAlbumAmbient = null;
+        if (_opt.SyncAmbientWithAlbumColor && _opt.AmbientEnabled && _media?.AlbumColor is not null)
+            await ApplyAlbumAmbientAsync(_media.AlbumColor.Value).ConfigureAwait(false);
+
+        if (!refreshScreen) return;
         _textMode = false;
+        _lastScreenColor = null;
         _index = int.MinValue;
-        return !_paused && _pushEnabled ? TickAsync() : Task.CompletedTask;
+        if (!_paused && _pushEnabled)
+            await TickAsync().ConfigureAwait(false);
     });
 
     /// <summary>设备插拔通知（由 UI 层 WM_DEVICECHANGE 转发）。</summary>
@@ -310,26 +317,32 @@ public sealed class LyricsEngine : IAsyncDisposable
         if (ac is null) return;
 
         if (_opt.SyncAmbientWithAlbumColor && _opt.AmbientEnabled && ac != _lastAppliedAlbumAmbient)
-        {
-            var d = EnsureDevice();
-            if (d is not null)
-            {
-                try
-                {
-                    await d.SetAmbientAsync(_opt.AmbientEffect, ac.Value, _opt.AmbientBrightness, _opt.AmbientSpeed).ConfigureAwait(false);
-                    _lastAppliedAlbumAmbient = ac;
-                    Log?.Invoke($"氛围灯已同步封面色: {ac.Value}");
-                }
-                catch (Exception ex) { Log?.Invoke($"同步封面氛围灯失败: {ex.Message}"); }
-            }
-        }
+            await ApplyAlbumAmbientAsync(ac.Value).ConfigureAwait(false);
 
         if (_opt.SyncScreenWithAlbumColor && !_paused && _pushEnabled)
         {
             _textMode = false;
+            _lastScreenColor = null;
             _index = int.MinValue;
             await TickAsync().ConfigureAwait(false);
         }
+    }
+
+    private async Task ApplyAlbumAmbientAsync(Rgb color)
+    {
+        var d = EnsureDevice();
+        if (d is null) return;
+        try
+        {
+            // 仅 Breathing / Static 支持指定单色 RGB；若用户当前选的是多彩模式则用 Static 展示封面主色
+            var effect = _opt.AmbientEffect is AmbientEffect.Breathing or AmbientEffect.Static
+                ? _opt.AmbientEffect
+                : AmbientEffect.Static;
+            await d.SetAmbientAsync(effect, color, _opt.AmbientBrightness, _opt.AmbientSpeed).ConfigureAwait(false);
+            _lastAppliedAlbumAmbient = color;
+            Log?.Invoke($"氛围灯已同步封面色: {color}");
+        }
+        catch (Exception ex) { Log?.Invoke($"同步封面氛围灯失败: {ex.Message}"); }
     }
 
     private async Task RestoreSceneAsync()
@@ -359,8 +372,17 @@ public sealed class LyricsEngine : IAsyncDisposable
         if (d is null) return;
         try
         {
-            // 两个参考项目均在每次刷文字时成对发送 0xEF(布局) + 0xE8(文本)，仅发 0xE8 可能导致屏幕不刷新/黑屏
-            await d.SendAsync(HaloProtocol.TextLayout(layout, EffectiveTextColor), HaloProtocol.Text(text)).ConfigureAwait(false);
+            var color = EffectiveTextColor;
+            // 像素屏文字颜色由 0xEF 03 (ScreenColor) 单独控制；颜色变化或首次进文字模式时同步下发
+            if (_lastScreenColor != color)
+            {
+                await d.SendAsync(HaloProtocol.ScreenColor(color), HaloProtocol.TextLayout(layout, color), HaloProtocol.Text(text)).ConfigureAwait(false);
+                _lastScreenColor = color;
+            }
+            else
+            {
+                await d.SendAsync(HaloProtocol.TextLayout(layout, color), HaloProtocol.Text(text)).ConfigureAwait(false);
+            }
 
             _textMode = true;
             _currentLayout = layout;

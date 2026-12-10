@@ -211,9 +211,10 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <HyperlinkButton Content="halo-pixelbar-mcp" NavigateUri="https://github.com/Seraph310/halo-pixelbar-mcp" Padding="4,2" />
-                        <HyperlinkButton Content="HaloPixelToolBox" NavigateUri="https://github.com/XFEstudio/HaloPixelToolBox" Padding="4,2" />
-                        <HyperlinkButton Content="Lyricify Lyrics Helper" NavigateUri="https://github.com/WXRIW/Lyricify-Lyrics-Helper" Padding="4,2" />
+                        <Button Content="用户协议与免责声明" Click="ShowEula_Click" />
+                        <HyperlinkButton Content="GitHub 仓库" NavigateUri="https://github.com/wzyzy0v0/HaloLite" Padding="6,4" />
+                        <HyperlinkButton Content="halo-pixelbar-mcp" NavigateUri="https://github.com/Seraph310/halo-pixelbar-mcp" Padding="6,4" />
+                        <HyperlinkButton Content="Lyricify Helper" NavigateUri="https://github.com/WXRIW/Lyricify-Lyrics-Helper" Padding="6,4" />
                     </StackPanel>
                 </StackPanel>
             </Border>

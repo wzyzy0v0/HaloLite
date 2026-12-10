@@ -18,6 +18,8 @@ public sealed class HaloDevice : IDisposable
     public string Path { get; }
     public string Product { get; }
     public bool IsConnected => !_disposed;
+    /// <summary>缓存检测到的氛围灯区段 ID（A160=0x20, A106=0x13）。</summary>
+    internal byte? AmbientZoneId { get; set; }
 
     /// <summary>读写失败（通常是设备被拔掉）时触发一次。</summary>
     public event EventHandler? Disconnected;

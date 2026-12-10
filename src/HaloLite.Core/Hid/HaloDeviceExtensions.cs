@@ -14,8 +14,18 @@ public static class HaloDeviceExtensions
     public static Task SetScreenColorAsync(this HaloDevice d, Rgb color) =>
         d.SendAsync(HaloProtocol.ScreenColor(color));
 
-    public static Task SetAmbientAsync(this HaloDevice d, AmbientEffect effect, Rgb color, AmbientBrightness brightness, int speed) =>
-        d.SendAsync(HaloProtocol.Ambient(effect, color, brightness, speed));
+    public static async Task SetAmbientAsync(this HaloDevice d, AmbientEffect effect, Rgb color, AmbientBrightness brightness, int speed)
+    {
+        if (d.AmbientZoneId is null)
+        {
+            var q = await d.QueryAsync(HaloProtocol.AmbientQuery()).ConfigureAwait(false);
+            if (q is not null && HaloProtocol.TryParseAmbientInfo(q, out var zid, out _))
+                d.AmbientZoneId = zid;
+            else
+                d.AmbientZoneId = 0x20;
+        }
+        await d.SendAsync(HaloProtocol.Ambient(effect, color, brightness, speed, d.AmbientZoneId.Value)).ConfigureAwait(false);
+    }
 
     public static Task SetAmbientPowerAsync(this HaloDevice d, bool on) =>
         d.SendAsync(HaloProtocol.AmbientPower(on));

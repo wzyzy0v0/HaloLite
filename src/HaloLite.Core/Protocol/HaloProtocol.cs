@@ -124,10 +124,11 @@ public static class HaloProtocol
 
     // ---------- 氛围灯 ----------
 
-    public static byte[] Ambient(AmbientEffect effect, Rgb color, AmbientBrightness brightness, int speed)
+    /// <summary>氛围灯控制包。A160 使用区段 0x20，A106 使用 0x13。</summary>
+    public static byte[] Ambient(AmbientEffect effect, Rgb color, AmbientBrightness brightness, int speed, byte zoneId = 0x20)
     {
         if (speed is < 1 or > 10) throw new ArgumentOutOfRangeException(nameof(speed), "Speed must be 1-10");
-        return BuildPacket(CmdAmbientSet, [0x13, (byte)effect, color.R, color.G, color.B, (byte)brightness, (byte)speed]);
+        return BuildPacket(CmdAmbientSet, [zoneId, (byte)effect, color.R, color.G, color.B, (byte)brightness, (byte)speed]);
     }
 
     public static byte[] AmbientPower(bool on) =>
@@ -172,11 +173,38 @@ public static class HaloProtocol
         return true;
     }
 
-    /// <summary>解析 0x6A 灯光查询响应，payload 形如 13 effect R G B brightness speed。</summary>
-    public static bool TryParseAmbient(ReadOnlySpan<byte> report, out Rgb color)
+    /// <summary>解析 0x6A 灯光查询响应：返回区段 ID（0x20/0x13）与当前可用 RGB 颜色。</summary>
+    public static bool TryParseAmbient(ReadOnlySpan<byte> report, out Rgb color) =>
+        TryParseAmbientInfo(report, out _, out color);
+
+    public static bool TryParseAmbientInfo(ReadOnlySpan<byte> report, out byte zoneId, out Rgb color)
     {
+        zoneId = 0x20;
         color = default;
         if (!TryParseResponse(report, CmdAmbientQuery, out var p) || p.Length < 5) return false;
+        zoneId = p[0];
+
+        // 完整 44 字节表格式：zoneId, activeEffect, [effect, R, G, B, brightness, speed] * N
+        if (p.Length >= 8)
+        {
+            byte activeEffect = p[1];
+            Rgb? fallback = null;
+            for (int i = 2; i + 5 < p.Length; i += 6)
+            {
+                byte eff = p[i];
+                var rgb = new Rgb(p[i + 1], p[i + 2], p[i + 3]);
+                if (eff == activeEffect && (rgb.R != 0 || rgb.G != 0 || rgb.B != 0))
+                {
+                    color = rgb;
+                    return true;
+                }
+                if (eff is 1 or 3 && fallback is null && (rgb.R != 0 || rgb.G != 0 || rgb.B != 0))
+                    fallback = rgb;
+            }
+            if (fallback is { } fb) { color = fb; return true; }
+        }
+
+        // 旧短包回退：zoneId, effect, R, G, B
         color = new Rgb(p[2], p[3], p[4]);
         return true;
     }

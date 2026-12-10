@@ -29,4 +29,4 @@ public enum Scene : byte { Clock = 0, Game = 1, Work = 2, Read = 3, Cats = 4, Do
 
 public enum AmbientEffect : byte { Breathing = 1, ColorTide = 2, Static = 3, Ripple = 4, Flow = 5, Dynamic = 6 }
 
-public enum AmbientBrightness : byte { Low = 0x14, Medium = 0x28, High = 0x3C }
+public enum AmbientBrightness : byte { Low = 0x14, Medium = 0x3C, High = 0x64 }

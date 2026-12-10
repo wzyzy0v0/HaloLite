@@ -64,10 +64,22 @@ public class HaloProtocolTests
     [Fact]
     public void AmbientPacketUsesEdifierDeviceType()
     {
-        var packet = HaloProtocol.Ambient(AmbientEffect.Breathing, Rgb.Parse("#F0B4C8"), AmbientBrightness.Medium, 4);
+        var packet = HaloProtocol.Ambient(AmbientEffect.Breathing, Rgb.Parse("#F0B4C8"), AmbientBrightness.Medium, 4, zoneId: 0x13);
         Assert.Equal(new byte[] { 0x2E, 0xAA, 0xED, 0x6B }, packet[..4]);
-        Assert.Equal(new byte[] { 0x13, 0x01, 0xF0, 0xB4, 0xC8, 0x28, 0x04 }, packet[6..13]);
+        Assert.Equal(new byte[] { 0x13, 0x01, 0xF0, 0xB4, 0xC8, 0x3C, 0x04 }, packet[6..13]);
         Assert.True(HaloProtocol.IsAmbientSet(packet));
+
+        var a160 = HaloProtocol.Ambient(AmbientEffect.Static, Rgb.Parse("#00FF55"), AmbientBrightness.High, 5);
+        Assert.Equal(new byte[] { 0x20, 0x03, 0x00, 0xFF, 0x55, 0x64, 0x05 }, a160[6..13]);
+    }
+
+    [Fact]
+    public void ParsesA160AmbientQueryResponse()
+    {
+        var raw = Convert.FromHexString("2FBBEC6A002C200301C3B9FF64080201000064080300FF5564FF0400000064FF0502000064FF0600000064FF07000001FFFFD9");
+        Assert.True(HaloProtocol.TryParseAmbientInfo(raw, out var zone, out var rgb));
+        Assert.Equal(0x20, zone);
+        Assert.Equal(new Rgb(0x00, 0xFF, 0x55), rgb);
     }
 
     [Fact]

@@ -1,5 +1,5 @@
 #define MyAppName "HaloLite"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "wzyzy0v0"
 #define MyAppURL "https://github.com/wzyzy0v0/HaloLite"
 #define MyAppExeName "HaloLite.exe"
@@ -24,6 +24,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\release
 OutputBaseFilename=HaloLite-Setup-v{#MyAppVersion}-win-x64
 SetupIconFile=..\assets\HaloLite.ico
+LicenseFile=..\EULA.txt
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 Compression=lzma2/ultra64
