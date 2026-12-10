@@ -236,7 +236,7 @@
                     <MenuFlyoutSeparator />
 
                     <StackPanel Spacing="4">
-                        <TextBlock Text="技术栈：.NET 10 · WinUI 3 (Windows App SDK 2.7) · Native AOT 双进程轻量化架构" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="技术栈：Rust 原生常驻后台 (~3.4 MB) · .NET 10 WinUI 3 (Windows App SDK 2.7) 按需界面" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         <TextBlock Text="开源协议：MIT License" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
 

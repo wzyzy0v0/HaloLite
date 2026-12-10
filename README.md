@@ -20,7 +20,7 @@
   - 屏幕主题色 / 同步氛围灯颜色、氛围灯开关与 6 种灯效、自定义文字发送
   - 暂停超时自动切回时钟等内置场景
 - **极致轻量化**：
-  - Windows 版采用 **Native AOT 双进程架构**：后台托盘 `HaloLite.Host.exe` 仅占 **~17 MB 专用内存**、待机 **0.00% CPU**；WinUI 3 设置窗口按需启动，关闭即彻底退出释放 100% UI 内存。
+  - Windows x64 版采用 **Rust 原生后台 + WinUI 3 按需界面双进程架构**：常驻托盘 `HaloLite.Host.exe` 体积仅 **0.4 MB**、任务管理器内存仅 **~3.4 MB**、待机 **0.00% CPU**；WinUI 3 设置窗口按需启动，关闭即彻底退出释放 100% UI 内存。
 
 ---
 
@@ -50,7 +50,7 @@
 
 | 平台与架构 | 推荐文件 | 说明 |
 |---|---|---|
-| **Windows x64** | `HaloLite-v1.0.3-win-x64-setup.exe` | 标准中文安装向导（Native AOT 双进程，后台 ~17 MB） |
+| **Windows x64** | `HaloLite-v1.1.0-win-x64-setup.exe` | 标准中文安装向导（Rust 后台 ~3.4 MB + WinUI 3 按需界面） |
 | **Windows ARM64** | `HaloLite-v1.0.3-win-arm64-setup.exe` | 标准中文安装向导（原生 ARM64 完整版） |
 | **Linux x64（Debian / Ubuntu）** | `HaloLite-v1.0.3-linux-x64.deb` | `sudo apt install ./HaloLite-v1.0.3-linux-x64.deb`（自动配 `udev` 与 `systemd`） |
 | **Linux x64（通用）** | `HaloLite-v1.0.3-linux-x64.AppImage` / `.tar.gz` | 便携免安装版（`tar.gz` 内含 `install.sh` 一键安装脚本） |
