@@ -26,6 +26,10 @@ public sealed partial class SettingsPage : Page
         var s = App.CurrentApp.Settings;
 
         SyncAmbientAlbumToggle.IsOn = s.SyncAmbientWithAlbumColor;
+        SelectByTag(AlbumEffectCombo, s.AlbumAmbientEffect.ToString());
+        SelectByTag(AlbumBrightnessCombo, s.AlbumAmbientBrightness.ToString());
+        AlbumSpeedBox.Value = Math.Clamp(s.AlbumAmbientSpeed, 1, 10);
+        UpdateAlbumAmbientControlsState();
         SyncScreenAlbumToggle.IsOn = s.SyncScreenWithAlbumColor;
         SelectByTag(LayoutCombo, s.LyricLayout.ToString());
         ShowTitleToggle.IsOn = s.ShowTitleWhenNoLyrics;
@@ -84,10 +88,39 @@ public sealed partial class SettingsPage : Page
         await HaloIpc.SendAsync(new IpcRequest("reload_settings"));
     }
 
+    private void UpdateAlbumAmbientControlsState()
+    {
+        bool enabled = SyncAmbientAlbumToggle.IsOn;
+        AlbumEffectCombo.IsEnabled = enabled;
+        AlbumBrightnessCombo.IsEnabled = enabled;
+        bool isBreathing = (AlbumEffectCombo.SelectedItem as ComboBoxItem)?.Tag as string == nameof(AmbientEffect.Breathing);
+        AlbumSpeedBox.IsEnabled = enabled && isBreathing;
+    }
+
     private async void SyncAmbientAlbumToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_initializing) return;
         App.CurrentApp.Settings.SyncAmbientWithAlbumColor = SyncAmbientAlbumToggle.IsOn;
+        UpdateAlbumAmbientControlsState();
+        await SaveAndNotifyAsync();
+    }
+
+    private async void AlbumAmbientOption_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing) return;
+        var s = App.CurrentApp.Settings;
+        if (AlbumEffectCombo.SelectedItem is ComboBoxItem { Tag: string ef } && Enum.TryParse<AmbientEffect>(ef, out var effect))
+            s.AlbumAmbientEffect = effect;
+        if (AlbumBrightnessCombo.SelectedItem is ComboBoxItem { Tag: string br } && Enum.TryParse<AmbientBrightness>(br, out var brightness))
+            s.AlbumAmbientBrightness = brightness;
+        UpdateAlbumAmbientControlsState();
+        await SaveAndNotifyAsync();
+    }
+
+    private async void AlbumSpeedBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (_initializing || double.IsNaN(args.NewValue)) return;
+        App.CurrentApp.Settings.AlbumAmbientSpeed = Math.Clamp((int)Math.Round(args.NewValue), 1, 10);
         await SaveAndNotifyAsync();
     }
 
@@ -180,26 +213,17 @@ public sealed partial class SettingsPage : Page
 
     private async void ShowEula_Click(object sender, RoutedEventArgs e)
     {
-        const string eula = """
-            1. 非官方声明
-            本软件为独立开源社区项目，与漫步者（EDIFIER）及其“花再”品牌无任何关联或官方背书。本软件仅通过本地 USB HID 接口发送显示与灯光控制指令，不读取官方账号凭据，也不涉及固件刷写。
-
-            2. 隐私与数据说明
-            本软件不收集任何个人身份信息或遥测数据。歌词同步仅将当前歌曲名、歌手、专辑与时长发往第三方公开歌词接口，并缓存在本地目录。
-
-            3. 开源许可
-            本软件基于 MIT License 开源，感谢 halo-pixelbar-mcp、HaloPixelToolBox 与 Lyricify-Lyrics-Helper。
-
-            4. 免责声明
-            本软件按“现状”（AS IS）免费提供，不提供任何明示或暗示的担保；使用本软件产生的风险由用户自行承担。
-            """;
+        var eulaPath = Path.Combine(AppContext.BaseDirectory, "EULA.txt");
+        var eula = File.Exists(eulaPath)
+            ? File.ReadAllText(eulaPath)
+            : "本软件基于 MIT License 开源，按“现状”免费提供，与漫步者（EDIFIER）无任何官方关联。完整用户协议请见安装目录或 GitHub 仓库中的 EULA.txt。";
 
         var dialog = new ContentDialog
         {
-            Title = "用户协议与免责声明",
+            Title = "用户协议（EULA）与免责声明",
             Content = new ScrollViewer
             {
-                MaxHeight = 340,
+                MaxHeight = 420,
                 Content = new TextBlock { Text = eula, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
             },
             CloseButtonText = "我知道了",

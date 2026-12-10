@@ -12,6 +12,9 @@ public sealed class AppSettings
     public int OffsetMs { get; set; } = 0;
     public bool ShowTitleWhenNoLyrics { get; set; } = true;
     public bool SyncAmbientWithAlbumColor { get; set; } = true;
+    public AmbientEffect AlbumAmbientEffect { get; set; } = AmbientEffect.Breathing;
+    public AmbientBrightness AlbumAmbientBrightness { get; set; } = AmbientBrightness.Medium;
+    public int AlbumAmbientSpeed { get; set; } = 5;
     public bool SyncScreenWithAlbumColor { get; set; } = false;
     public bool AutoRestoreScene { get; set; } = true;
     public int RestoreDelaySeconds { get; set; } = 5;
@@ -62,6 +65,9 @@ public sealed class AppSettings
         OffsetMs = OffsetMs,
         ShowTitleWhenNoLyrics = ShowTitleWhenNoLyrics,
         SyncAmbientWithAlbumColor = SyncAmbientWithAlbumColor,
+        AlbumAmbientEffect = AlbumAmbientEffect,
+        AlbumAmbientBrightness = AlbumAmbientBrightness,
+        AlbumAmbientSpeed = Math.Clamp(AlbumAmbientSpeed, 1, 10),
         SyncScreenWithAlbumColor = SyncScreenWithAlbumColor,
         AmbientEffect = AmbientEffect,
         AmbientBrightness = AmbientBrightness,
@@ -79,6 +85,9 @@ public sealed class AppSettings
         o.OffsetMs = OffsetMs;
         o.ShowTitleWhenNoLyrics = ShowTitleWhenNoLyrics;
         o.SyncAmbientWithAlbumColor = SyncAmbientWithAlbumColor;
+        o.AlbumAmbientEffect = AlbumAmbientEffect;
+        o.AlbumAmbientBrightness = AlbumAmbientBrightness;
+        o.AlbumAmbientSpeed = Math.Clamp(AlbumAmbientSpeed, 1, 10);
         o.SyncScreenWithAlbumColor = SyncScreenWithAlbumColor;
         o.AmbientEffect = AmbientEffect;
         o.AmbientBrightness = AmbientBrightness;

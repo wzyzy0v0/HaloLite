@@ -13,17 +13,47 @@
             <TextBlock Text="专辑封面取色联动" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0,4,0,0" />
 
             <Border Style="{StaticResource CardBorderStyle}">
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="氛围灯跟随专辑封面主色" Style="{ThemeResource BodyTextBlockStyle}" />
-                        <TextBlock Text="切歌时自动提取封面主色调，并同步到音响氛围灯" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <ToggleSwitch x:Name="SyncAmbientAlbumToggle" Grid.Column="1" OnContent="开" OffContent="关" MinWidth="0" VerticalAlignment="Center" Toggled="SyncAmbientAlbumToggle_Toggled" />
-                </Grid>
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="氛围灯跟随专辑封面主色" Style="{ThemeResource BodyTextBlockStyle}" />
+                            <TextBlock Text="切歌时自动提取封面主色调，并同步到音响氛围灯" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="SyncAmbientAlbumToggle" Grid.Column="1" OnContent="开" OffContent="关" MinWidth="0" VerticalAlignment="Center" Toggled="SyncAmbientAlbumToggle_Toggled" />
+                    </Grid>
+
+                    <Grid x:Name="AlbumAmbientOptionsGrid" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox x:Name="AlbumEffectCombo" Grid.Column="0" Header="联动灯效" HorizontalAlignment="Stretch" SelectionChanged="AlbumAmbientOption_Changed">
+                            <ComboBoxItem Content="呼吸光效" Tag="Breathing" />
+                            <ComboBoxItem Content="常亮纯色" Tag="Static" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="AlbumBrightnessCombo" Grid.Column="1" Header="联动亮度" HorizontalAlignment="Stretch" SelectionChanged="AlbumAmbientOption_Changed">
+                            <ComboBoxItem Content="低" Tag="Low" />
+                            <ComboBoxItem Content="中" Tag="Medium" />
+                            <ComboBoxItem Content="高" Tag="High" />
+                        </ComboBox>
+
+                        <NumberBox
+                            x:Name="AlbumSpeedBox"
+                            Grid.Column="2"
+                            Header="呼吸速度（1-10）"
+                            Minimum="1"
+                            Maximum="10"
+                            SpinButtonPlacementMode="Inline"
+                            ValueChanged="AlbumSpeedBox_ValueChanged" />
+                    </Grid>
+                </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardBorderStyle}">

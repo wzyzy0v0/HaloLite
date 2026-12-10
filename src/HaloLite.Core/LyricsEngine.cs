@@ -19,6 +19,10 @@ public sealed class EngineOptions
     public bool ShowTitleWhenNoLyrics { get; set; } = true;
     /// <summary>切歌时自动从专辑封面提取主色同步到氛围灯。</summary>
     public bool SyncAmbientWithAlbumColor { get; set; } = true;
+    /// <summary>封面联动时的氛围灯灯效（支持单色 RGB 的 Breathing / Static）。</summary>
+    public AmbientEffect AlbumAmbientEffect { get; set; } = AmbientEffect.Breathing;
+    public AmbientBrightness AlbumAmbientBrightness { get; set; } = AmbientBrightness.Medium;
+    public int AlbumAmbientSpeed { get; set; } = 5;
     /// <summary>切歌时自动用专辑封面主色作为像素屏文字颜色。</summary>
     public bool SyncScreenWithAlbumColor { get; set; } = false;
     public AmbientEffect AmbientEffect { get; set; } = AmbientEffect.Breathing;
@@ -334,13 +338,13 @@ public sealed class LyricsEngine : IAsyncDisposable
         if (d is null) return;
         try
         {
-            // 仅 Breathing / Static 支持指定单色 RGB；若用户当前选的是多彩模式则用 Static 展示封面主色
-            var effect = _opt.AmbientEffect is AmbientEffect.Breathing or AmbientEffect.Static
-                ? _opt.AmbientEffect
-                : AmbientEffect.Static;
-            await d.SetAmbientAsync(effect, color, _opt.AmbientBrightness, _opt.AmbientSpeed).ConfigureAwait(false);
+            // 仅 Breathing / Static 支持指定单色 RGB
+            var effect = _opt.AlbumAmbientEffect is AmbientEffect.Breathing or AmbientEffect.Static
+                ? _opt.AlbumAmbientEffect
+                : AmbientEffect.Breathing;
+            await d.SetAmbientAsync(effect, color, _opt.AlbumAmbientBrightness, Math.Clamp(_opt.AlbumAmbientSpeed, 1, 10)).ConfigureAwait(false);
             _lastAppliedAlbumAmbient = color;
-            Log?.Invoke($"氛围灯已同步封面色: {color}");
+            Log?.Invoke($"氛围灯已同步封面色: {color} ({effect})");
         }
         catch (Exception ex) { Log?.Invoke($"同步封面氛围灯失败: {ex.Message}"); }
     }

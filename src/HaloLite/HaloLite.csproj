@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <Content Include="..\..\assets\HaloLite.ico" Link="HaloLite.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\EULA.txt" Link="EULA.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
