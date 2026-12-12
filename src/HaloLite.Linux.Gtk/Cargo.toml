@@ -1,0 +1,25 @@
+[package]
+name = "halolite-linux-gtk"
+version = "1.1.0"
+edition = "2021"
+description = "HaloLite Linux GUI (GTK4 + libadwaita thin client for the Rust daemon)"
+license = "MIT"
+
+[[bin]]
+name = "halolite-gui"
+path = "src/main.rs"
+
+[dependencies]
+# 版本对齐 Ubuntu 24.04 的 GTK 4.14 / libadwaita 1.5；更新的系统（25.x/26.04）
+# 直接运行同一二进制即可。若构建机是更新的发行版，可把 feature 档位上调。
+gtk4 = { version = "0.8", features = ["v4_14"] }
+libadwaita = { version = "0.6", features = ["v1_5"] }
+serde_json = "1"
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

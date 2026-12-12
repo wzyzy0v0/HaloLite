@@ -1,0 +1,39 @@
+[package]
+name = "halolite-linux-rust"
+version = "1.1.0"
+edition = "2021"
+description = "HaloLite Linux daemon + CLI (Rust): MPRIS lyrics sync to Edifier Halo PixelBar via hidraw"
+license = "MIT"
+
+[[bin]]
+name = "halolite"
+path = "src/main.rs"
+
+[features]
+default = ["native-tls"]
+native-tls = ["ureq/native-tls"]
+# 纯 Rust TLS：ARM64 交叉编译时用（--no-default-features --features rustls），
+# 免 arm64 OpenSSL 开发库，体积约 +1MB。
+rustls = ["ureq/tls"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# D-Bus: rustbus 是纯 Rust 同步实现（无 async 运行时、无系统库依赖），
+# 相比 zbus（blocking 也要带 async 运行时）体积和常驻内存都小得多。
+rustbus = "0.19"
+# HTTP: ureq 同步客户端 + 系统 OpenSSL（native-tls），与 Windows 版用系统 WinHTTP 同思路；
+# 若打包环境拿不到 OpenSSL，把 native-tls 换成 tls（rustls）即可，代码不用改（体积 +约 1MB）。
+ureq = { version = "2", default-features = false }
+# 封面解码：只取 JPEG/PNG 两个单格式解码器，不用 image 大全家桶。
+zune-jpeg = "0.4"
+png = "0.17"
+# poll/fcntl/sigwait 等系统调用（rustbus 已传递依赖，这里显式声明）。
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

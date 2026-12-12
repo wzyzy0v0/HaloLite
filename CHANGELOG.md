@@ -11,6 +11,11 @@
   - 纯原生调用 Windows `hid.dll`、`winhttp.dll`（自动跟随系统代理）、WinRT SMTC 与 `BitmapDecoder`，零异步运行时与重型第三方库依赖。
   - 100% 兼容现有 WinUI 3 前端界面、命名管道 `HaloLite_IPC_v1`、`settings.json` 与本地歌词缓存（网易云 / QQ 音乐 / LRCLIB 三源）。
 
+### Linux 版 Rust 化（.NET 摘除）
+- **守护进程 + CLI 改为 Rust 单二进制**（`src/HaloLite.Linux.Rust`）：hidraw 直连、rustbus 同步 D-Bus 监听 MPRIS、ureq + 系统 OpenSSL 搜词、zune-jpeg/png 封面取色；二进制约 1.2 MB、空闲常驻约 4.7 MB，命令集、输出文案、退出码、`config.json` 与歌词缓存格式与 .NET 版全兼容。
+- **GUI 改为 gtk4-rs + libadwaita 原生瘦客户端**（`src/HaloLite.Linux.Gtk`，约 0.54 MB）：三页与 Avalonia 版对齐，状态与命令走 Unix socket IPC（与 Windows 命名管道同一协议），守护进程不在时自动拉起；跟随系统深浅色。
+- **打包切换为 Rust 二进制**（`build-release-rust.sh`）：图标构建时从 `assets/HaloLite.ico` 抽取，仓库不存二进制图标；x64 `.deb` 由 37 MB 降至 633 KB、`.tar.gz` 840 KB、AppImage 35.8 MB（内捆 GTK 运行时）；ARM64 `.deb` 1.07 MB（含 GUI）、`.tar.gz` 1.30 MB、AppImage 35.6 MB。
+
 ## [v1.0.3] - 2026-12-10
 
 ### 新增
