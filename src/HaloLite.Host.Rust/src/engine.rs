@@ -48,15 +48,16 @@ pub struct IpcResponse {
     pub volume_max: Option<i32>,
     pub volume_current: Option<i32>,
     pub color_hex: Option<String>,
+    pub message: Option<String>,
     pub sessions: Option<Vec<String>>,
 }
 
 impl IpcResponse {
     pub fn ok() -> Self {
-        Self { ok: true, error: None, snapshot: None, volume_max: None, volume_current: None, color_hex: None, sessions: None }
+        Self { ok: true, error: None, snapshot: None, volume_max: None, volume_current: None, color_hex: None, message: None, sessions: None }
     }
     pub fn err(msg: impl Into<String>) -> Self {
-        Self { ok: false, error: Some(msg.into()), snapshot: None, volume_max: None, volume_current: None, color_hex: None, sessions: None }
+        Self { ok: false, error: Some(msg.into()), snapshot: None, volume_max: None, volume_current: None, color_hex: None, message: None, sessions: None }
     }
 }
 
@@ -66,6 +67,7 @@ pub enum EngineMsg {
     DeviceChanged,
     TogglePush,
     RestoreClock,
+    SyncTime,
     Ipc { req: IpcRequest, reply: Sender<IpcResponse> },
     Shutdown,
 }
@@ -110,6 +112,7 @@ struct EngineState {
     next_tick: Option<Instant>,
     next_debounce: Option<Instant>,
     next_idle_restore: Option<Instant>,
+    next_time_sync: Option<Instant>,
 }
 
 impl EngineState {
@@ -169,10 +172,37 @@ impl EngineState {
         self.last_text = None;
         if self.device.is_none() {
             self.status = "NoDevice";
-        } else if self.status == "NoDevice" {
-            self.status = if self.paused { "Paused" } else { "Lyrics" };
+        } else {
+            if self.status == "NoDevice" {
+                self.status = if self.paused { "Paused" } else { "Lyrics" };
+            }
+            if self.settings.auto_sync_time {
+                if let Some(ref dev) = self.device {
+                    let _ = dev.sync_time();
+                }
+                self.next_time_sync = Some(Instant::now() + Duration::from_secs(3600));
+            }
         }
         self.device.as_mut()
+    }
+
+    fn sync_time_now(&mut self, force_open: bool) -> Result<(bool, String), String> {
+        let Some(dev) = self.ensure_device(force_open) else {
+            return Err("设备未连接".to_string());
+        };
+        match dev.sync_time() {
+            Ok((ack, time_str)) => {
+                if self.settings.auto_sync_time {
+                    self.next_time_sync = Some(Instant::now() + Duration::from_secs(3600));
+                }
+                Ok((ack, time_str))
+            }
+            Err(e) => {
+                self.device = None;
+                self.status = "NoDevice";
+                Err(e)
+            }
+        }
     }
 
     fn display(&mut self, text: &str, layout: TextLayout) {
@@ -366,7 +396,7 @@ impl EngineState {
     }
 
     fn next_deadline(&self) -> Option<Instant> {
-        [self.next_tick, self.next_debounce, self.next_idle_restore]
+        [self.next_tick, self.next_debounce, self.next_idle_restore, self.next_time_sync]
             .into_iter()
             .flatten()
             .min()
@@ -406,8 +436,12 @@ fn run_engine(
         next_tick: None,
         next_debounce: None,
         next_idle_restore: None,
+        next_time_sync: None,
     };
 
+    if st.settings.auto_sync_time {
+        let _ = st.ensure_device(true);
+    }
     st.on_track_changed();
     if let Some(ac) = st.media.as_ref().and_then(|m| m.album_color()) {
         st.apply_album_ambient(ac);
@@ -441,6 +475,14 @@ fn run_engine(
         }
         if st.next_idle_restore.map(|t| now >= t).unwrap_or(false) {
             st.restore_scene();
+        }
+        if st.next_time_sync.map(|t| now >= t).unwrap_or(false) {
+            st.next_time_sync = None;
+            if st.settings.auto_sync_time {
+                if st.sync_time_now(false).is_err() {
+                    st.next_time_sync = Some(Instant::now() + Duration::from_secs(3600));
+                }
+            }
         }
 
         if let Some(msg) = msg_opt {
@@ -513,6 +555,9 @@ fn run_engine(
                         }
                     }
                 }
+                EngineMsg::SyncTime => {
+                    let _ = st.sync_time_now(true);
+                }
                 EngineMsg::Ipc { req, reply } => {
                     let resp = handle_ipc(&mut st, &tx, req, &on_exit);
                     let _ = reply.send(resp);
@@ -563,7 +608,13 @@ fn handle_ipc(st: &mut EngineState, tx: &Sender<EngineMsg>, req: IpcRequest, on_
             IpcResponse { ok: true, sessions: Some(sessions), ..IpcResponse::ok() }
         }
         "reload_settings" => {
+            let was_auto_sync = st.settings.auto_sync_time;
             st.settings = AppSettings::load();
+            if st.settings.auto_sync_time && !was_auto_sync {
+                let _ = st.sync_time_now(false);
+            } else if !st.settings.auto_sync_time {
+                st.next_time_sync = None;
+            }
             if let Some(ref m) = st.media {
                 m.set_preferred_app(st.settings.preferred_app_id.clone());
             }
@@ -658,6 +709,16 @@ fn handle_ipc(st: &mut EngineState, tx: &Sender<EngineMsg>, req: IpcRequest, on_
                 Err(e) => { st.device = None; IpcResponse::err(e) }
             }
         }
+        "sync_time" => match st.sync_time_now(true) {
+            Ok((ack, time_str)) => {
+                if ack {
+                    IpcResponse { ok: true, message: Some(time_str), ..IpcResponse::ok() }
+                } else {
+                    IpcResponse::err("设备未确认时钟同步")
+                }
+            }
+            Err(e) => IpcResponse::err(e),
+        },
         "exit" => {
             on_exit();
             IpcResponse::ok()

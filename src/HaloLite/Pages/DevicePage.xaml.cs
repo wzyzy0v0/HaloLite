@@ -95,6 +95,14 @@ public sealed partial class DevicePage : Page
         }
     }
 
+    private async void SyncTime_Click(object sender, RoutedEventArgs e)
+    {
+        var resp = await HaloIpc.SendAsync(new IpcRequest("sync_time"));
+        ShowHint(resp.Ok
+            ? $"音响时间已同步：{(string.IsNullOrEmpty(resp.Message) ? DateTime.Now.ToString("HH:mm:ss") : resp.Message)}"
+            : (resp.Error ?? "时钟同步失败"));
+    }
+
     private async void AmbientPowerToggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_initializing) return;

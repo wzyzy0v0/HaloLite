@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HaloLite 安装程序</title>
+  <style>
+    :root {
+      --accent: #3b5bdb;
+      --bg: rgba(246, 246, 249, 0.72);
+      --surface: rgba(255, 255, 255, 0.68);
+      --modal-bg: #f8f8fb;
+      --stroke: rgba(0, 0, 0, 0.08);
+      --stroke-strong: rgba(0, 0, 0, 0.14);
+      --text: #1a1a1a;
+      --text-sec: #5c5c66;
+      --btn-sec: rgba(255, 255, 255, 0.75);
+      --btn-sec-hover: rgba(255, 255, 255, 0.95);
+      --danger: #d13438;
+    }
+    [data-theme="dark"] {
+      --bg: rgba(26, 26, 30, 0.48);
+      --surface: rgba(44, 44, 52, 0.58);
+      --modal-bg: #24242b;
+      --stroke: rgba(255, 255, 255, 0.09);
+      --stroke-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f5f7;
+      --text-sec: #a8a8b3;
+      --btn-sec: rgba(255, 255, 255, 0.08);
+      --btn-sec-hover: rgba(255, 255, 255, 0.14);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+    .titlebar {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 0 14px;
+      flex-shrink: 0;
+    }
+    .tb-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+    .tb-logo {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: block;
+    }
+    .tb-controls {
+      display: flex;
+      height: 100%;
+    }
+    .tb-btn {
+      width: 44px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .tb-btn:hover { background: var(--stroke); }
+    .tb-btn.close:hover { background: #c42b1c; color: #fff; }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 34px 22px;
+      text-align: center;
+    }
+    .hero-logo {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      transition: transform 0.3s ease;
+    }
+    .hero-logo.pulse {
+      animation: breathe 1.8s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.94; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .app-name {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ver-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      color: var(--text-sec);
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-sec);
+      margin-bottom: 20px;
+    }
+    .primary-btn {
+      min-width: 196px;
+      height: 38px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 22px;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:active { transform: scale(0.98); }
+    .primary-btn.danger { background: var(--danger); }
+
+    .secondary-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--stroke-strong);
+      background: var(--btn-sec);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0 16px;
+      transition: background 0.14s ease;
+    }
+    .secondary-btn:hover { background: var(--btn-sec-hover); }
+
+    .link-btn {
+      margin-top: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.14s ease, background 0.14s ease;
+    }
+    .link-btn:hover { color: var(--text); background: var(--stroke); }
+
+    .eula-line {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+    .eula-link {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 11.5px;
+      font-family: inherit;
+    }
+    .eula-link:hover { text-decoration: underline; }
+
+    .options-panel {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      text-align: left;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .options-panel.open { display: flex; }
+
+    .path-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .path-input {
+      flex: 1;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--stroke-strong);
+      background: var(--btn-sec);
+      color: var(--text);
+      font-size: 12px;
+      padding: 0 10px;
+      outline: none;
+      user-select: text;
+    }
+    .path-input:focus { border-color: var(--accent); }
+    .browse-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--stroke-strong);
+      background: var(--btn-sec);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .browse-btn:hover { background: var(--btn-sec-hover); }
+
+    .checks {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-sec);
+    }
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .check-item input {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .progress-box {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--stroke-strong);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .progress-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sec);
+    }
+    .done-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .err-text {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--danger);
+      max-width: 400px;
+      word-break: break-word;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 38px 0 0 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal-card {
+      width: 100%;
+      height: 100%;
+      max-width: 460px;
+      max-height: 360px;
+      background: var(--modal-bg);
+      border: 1px solid var(--stroke-strong);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      text-align: left;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--stroke);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--text-sec);
+      white-space: pre-wrap;
+      user-select: text;
+    }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--stroke);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="tb-brand" data-tauri-drag-region>
+        <img class="tb-logo" src="./halolite-logo.png" alt="HaloLite" />
+        <span id="tbTitle">HaloLite 安装程序</span>
+      </div>
+      <div class="tb-controls">
+        <button class="tb-btn" id="btnMin" title="最小化">&#x2212;</button>
+        <button class="tb-btn close" id="btnClose" title="关闭">&#x2715;</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <img class="hero-logo" id="heroLogo" src="./halolite-logo.png" alt="HaloLite" />
+      <div class="title-row">
+        <span class="app-name">HaloLite</span>
+        <span class="ver-pill" id="verPill">v1.1.1</span>
+      </div>
+
+      <!-- Ready: Install -->
+      <div id="viewInstall" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="subtitle">漫步者花再 Halo 轻量控制器 · Rust 后台 (~3.4 MB)</div>
+        <button class="primary-btn" id="btnStartInstall">立即安装</button>
+        <button class="link-btn" id="btnToggleOpts">自定义安装选项 &#x25BE;</button>
+        <div class="options-panel" id="optsPanel">
+          <div class="path-row">
+            <input class="path-input" id="inputDir" type="text" />
+            <button class="browse-btn" id="btnBrowse">浏览…</button>
+          </div>
+          <div class="checks">
+            <label class="check-item">
+              <input type="checkbox" id="chkDesktop" checked />
+              <span>桌面快捷方式</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkStartMenu" checked />
+              <span>开始菜单</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkAutoStart" checked />
+              <span>开机自启（后台托盘）</span>
+            </label>
+          </div>
+        </div>
+        <div class="eula-line">
+          点击「立即安装」即表示同意
+          <button class="eula-link" id="btnOpenEula">《用户协议与免责声明》</button>
+        </div>
+        <div class="err-text hidden" id="installErr"></div>
+      </div>
+
+      <!-- Ready: Uninstall -->
+      <div id="viewUninstall" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <div class="subtitle">从当前计算机移除 HaloLite</div>
+        <div class="options-panel open" style="max-width: 380px; margin-top: 0; margin-bottom: 18px;">
+          <div style="font-size: 12px; color: var(--text-sec); word-break: break-all;" id="uninstDirText"></div>
+          <label class="check-item" style="font-size: 12.5px;">
+            <input type="checkbox" id="chkRemoveData" />
+            <span>同时清理本地配置与歌词缓存</span>
+          </label>
+        </div>
+        <div class="done-actions">
+          <button class="primary-btn danger" id="btnStartUninstall" style="min-width: 140px;">确认卸载</button>
+          <button class="secondary-btn" id="btnCancelUninstall">取消</button>
+        </div>
+        <div class="err-text hidden" id="uninstErr"></div>
+      </div>
+
+      <!-- Working -->
+      <div id="viewProgress" class="hidden progress-box">
+        <div class="subtitle" id="workingHeading" style="margin-bottom: 8px;">正在安装 HaloLite…</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressStep">准备中…</span>
+          <span id="progressPct">0%</span>
+        </div>
+      </div>
+
+      <!-- Done -->
+      <div id="viewDone" class="hidden" style="display: flex; flex-direction: column; align-items: center;">
+        <div class="subtitle" id="doneDesc" style="margin-bottom: 18px;">HaloLite 已安装就绪</div>
+        <div class="done-actions">
+          <button class="primary-btn" id="btnLaunch" style="min-width: 150px;">立即启动 HaloLite</button>
+          <button class="secondary-btn" id="btnFinishClose">关闭</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- EULA Modal -->
+    <div class="modal-backdrop hidden" id="eulaModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span>用户协议（EULA）与免责声明</span>
+        </div>
+        <div class="modal-body" id="eulaBody">加载中…</div>
+        <div class="modal-foot">
+          <button class="secondary-btn" id="btnCloseEula" style="height: 30px; padding: 0 14px; font-size: 12px;">我知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { invoke } = window.__TAURI__.core;
+    const { listen } = window.__TAURI__.event;
+    const appWindow = window.__TAURI__.window.getCurrentWindow();
+
+    let installedExePath = '';
+    let ctx = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showOnly(id) {
+      ['viewInstall', 'viewUninstall', 'viewProgress', 'viewDone'].forEach((v) => {
+        $(v).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    $('btnMin').onclick = () => appWindow.minimize();
+    $('btnClose').onclick = () => appWindow.close();
+    $('btnFinishClose').onclick = () => appWindow.close();
+    $('btnCancelUninstall').onclick = () => appWindow.close();
+
+    $('btnToggleOpts').onclick = () => {
+      const open = $('optsPanel').classList.toggle('open');
+      $('btnToggleOpts').innerHTML = open ? '收起选项 &#x25B4;' : '自定义安装选项 &#x25BE;';
+    };
+
+    $('btnBrowse').onclick = async () => {
+      const picked = await invoke('browse_install_dir');
+      if (picked) $('inputDir').value = picked;
+    };
+
+    $('btnOpenEula').onclick = async () => {
+      $('eulaModal').classList.remove('hidden');
+      if ($('eulaBody').textContent === '加载中…') {
+        $('eulaBody').textContent = await invoke('get_eula_text');
+      }
+    };
+    $('btnCloseEula').onclick = () => $('eulaModal').classList.add('hidden');
+    $('eulaModal').onclick = (e) => {
+      if (e.target === $('eulaModal')) $('eulaModal').classList.add('hidden');
+    };
+
+    listen('setup-progress', (ev) => {
+      const { percent, step } = ev.payload || {};
+      $('progressFill').style.width = `${percent || 0}%`;
+      $('progressPct').textContent = `${percent || 0}%`;
+      if (step) $('progressStep').textContent = step;
+    });
+
+    $('btnStartInstall').onclick = async () => {
+      $('installErr').classList.add('hidden');
+      $('heroLogo').classList.add('pulse');
+      $('workingHeading').textContent = '正在安装 HaloLite…';
+      showOnly('viewProgress');
+      try {
+        installedExePath = await invoke('run_install', {
+          options: {
+            installDir: $('inputDir').value.trim(),
+            desktopShortcut: $('chkDesktop').checked,
+            startMenuShortcut: $('chkStartMenu').checked,
+            autoStart: $('chkAutoStart').checked,
+          },
+        });
+        $('heroLogo').classList.remove('pulse');
+        $('doneDesc').textContent = 'HaloLite 已安装完成，现在可以启动并同步歌词';
+        $('btnLaunch').classList.remove('hidden');
+        showOnly('viewDone');
+      } catch (err) {
+        $('heroLogo').classList.remove('pulse');
+        $('installErr').textContent = String(err || '安装失败');
+        $('installErr').classList.remove('hidden');
+        showOnly('viewInstall');
+      }
+    };
+
+    $('btnLaunch').onclick = () => {
+      if (installedExePath) invoke('launch_app', { exePath: installedExePath });
+    };
+
+    $('btnStartUninstall').onclick = async () => {
+      $('uninstErr').classList.add('hidden');
+      $('heroLogo').classList.add('pulse');
+      $('workingHeading').textContent = '正在卸载 HaloLite…';
+      showOnly('viewProgress');
+      try {
+        await invoke('run_uninstall', {
+          options: {
+            installDir: ctx.defaultDir,
+            removeUserData: $('chkRemoveData').checked,
+          },
+        });
+        $('heroLogo').classList.remove('pulse');
+        $('doneDesc').textContent = 'HaloLite 已从当前计算机彻底移除';
+        $('btnLaunch').classList.add('hidden');
+        showOnly('viewDone');
+      } catch (err) {
+        $('heroLogo').classList.remove('pulse');
+        $('uninstErr').textContent = String(err || '卸载失败');
+        $('uninstErr').classList.remove('hidden');
+        showOnly('viewUninstall');
+      }
+    };
+
+    (async () => {
+      ctx = await invoke('get_setup_context');
+      $('verPill').textContent = `v${ctx.version}`;
+      $('inputDir').value = ctx.defaultDir;
+      $('uninstDirText').textContent = `安装目录：${ctx.defaultDir}`;
+
+      const root = document.documentElement;
+      if (ctx.colors.isDark) {
+        root.setAttribute('data-theme', 'dark');
+        root.style.setProperty('--accent', ctx.colors.accentLight || ctx.colors.accent);
+      } else {
+        root.removeAttribute('data-theme');
+        root.style.setProperty('--accent', ctx.colors.accent);
+      }
+
+      if (ctx.mode === 'uninstall') {
+        $('tbTitle').textContent = 'HaloLite 卸载程序';
+        showOnly('viewUninstall');
+      } else {
+        $('tbTitle').textContent = 'HaloLite 安装程序';
+        showOnly('viewInstall');
+      }
+    })();
+  </script>
+</body>
+</html>

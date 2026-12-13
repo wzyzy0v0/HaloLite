@@ -38,6 +38,7 @@ public sealed record IpcResponse(
     int? VolumeMax = null,
     int? VolumeCurrent = null,
     string? ColorHex = null,
+    string? Message = null,
     string[]? Sessions = null);
 
 [JsonSerializable(typeof(IpcRequest))]

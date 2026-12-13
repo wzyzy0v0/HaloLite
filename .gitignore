@@ -3,6 +3,11 @@ obj/
 target/
 publish/
 release/
+dist-release/
+installer/setup/stage/
+installer/setup/src-tauri/payload.zip
+installer/setup/src-tauri/payload.sha256
+installer/setup/src-tauri/gen/
 .vs/
 *.user
 *.suo

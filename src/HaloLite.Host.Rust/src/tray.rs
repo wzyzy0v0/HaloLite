@@ -31,6 +31,7 @@ const DBT_DEVICEREMOVECOMPLETE: usize = 0x8004;
 const CMD_OPEN: usize = 1001;
 const CMD_TOGGLE_PUSH: usize = 1002;
 const CMD_CLOCK: usize = 1003;
+const CMD_SYNC_TIME: usize = 1005;
 const CMD_EXIT: usize = 1004;
 
 const HID_GUID: GUID = GUID::from_u128(0x4D1E55B2_F16F_11CF_88CB_001111000030);
@@ -212,6 +213,7 @@ fn show_context_menu() {
         let push_flags = if push_on { MF_STRING | MF_CHECKED } else { MF_STRING };
         let _ = AppendMenuW(menu, push_flags, CMD_TOGGLE_PUSH, PCWSTR(to_wide("启用歌词推送").as_ptr()));
         let _ = AppendMenuW(menu, MF_STRING, CMD_CLOCK, PCWSTR(to_wide("切回时钟场景").as_ptr()));
+        let _ = AppendMenuW(menu, MF_STRING, CMD_SYNC_TIME, PCWSTR(to_wide("同步音响时间").as_ptr()));
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         let _ = AppendMenuW(menu, MF_STRING, CMD_EXIT, PCWSTR(to_wide("退出").as_ptr()));
 
@@ -227,6 +229,7 @@ fn show_context_menu() {
             CMD_OPEN => launch_ui(),
             CMD_TOGGLE_PUSH => { let _ = sh.engine_tx.send(EngineMsg::TogglePush); }
             CMD_CLOCK => { let _ = sh.engine_tx.send(EngineMsg::RestoreClock); }
+            CMD_SYNC_TIME => { let _ = sh.engine_tx.send(EngineMsg::SyncTime); }
             CMD_EXIT => {
                 let _ = sh.engine_tx.send(EngineMsg::Shutdown);
                 TrayWindow::request_quit();

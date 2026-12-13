@@ -24,6 +24,7 @@ public static class HaloProtocol
 
     public const byte CmdAmbientQuery = 0x6A;
     public const byte CmdAmbientSet = 0x6B;
+    public const byte CmdTimeSync = 0x77;
     public const byte CmdVolumeQuery = 0x66;
     public const byte CmdVolumeSet = 0x67;
     public const byte CmdTextSet = 0xE8;
@@ -146,6 +147,28 @@ public static class HaloProtocol
             throw new ArgumentOutOfRangeException(nameof(volume), $"Volume must be 0-{MaxHardwareVolume}");
         return BuildPacket(CmdVolumeSet, [(byte)volume]);
     }
+
+    // ---------- 时钟同步 ----------
+
+    /// <summary>同步系统时间到音响内部 RTC（0x77，9 字节载荷：年大端2B + 月 + 日 + 时 + 分 + 秒 + 00 01）。</summary>
+    public static byte[] TimeSync(DateTime localTime)
+    {
+        ushort year = (ushort)Math.Clamp(localTime.Year, 2000, 2099);
+        return BuildPacket(CmdTimeSync, [
+            (byte)(year >> 8),
+            (byte)(year & 0xFF),
+            (byte)localTime.Month,
+            (byte)localTime.Day,
+            (byte)localTime.Hour,
+            (byte)localTime.Minute,
+            (byte)localTime.Second,
+            0x00,
+            0x01,
+        ]);
+    }
+
+    public static bool TryParseTimeSyncAck(ReadOnlySpan<byte> report) =>
+        TryParseResponse(report, CmdTimeSync, out var p) && p.Length >= 1 && p[0] == 0x01;
 
     public static bool IsAmbientSet(ReadOnlySpan<byte> packet) =>
         packet.Length > 3 && packet[0] == 0x2E && packet[1] == 0xAA && packet[2] == DeviceType && packet[3] == CmdAmbientSet;

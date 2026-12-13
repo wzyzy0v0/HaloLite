@@ -25,6 +25,7 @@ pub struct AppSettings {
     pub ambient_brightness: AmbientBrightness,
     pub ambient_speed: i32,
     pub ambient_enabled: bool,
+    pub auto_sync_time: bool,
 }
 
 impl Default for AppSettings {
@@ -48,6 +49,7 @@ impl Default for AppSettings {
             ambient_brightness: AmbientBrightness::Medium,
             ambient_speed: 5,
             ambient_enabled: true,
+            auto_sync_time: true,
         }
     }
 }

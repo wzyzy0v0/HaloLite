@@ -17,6 +17,7 @@ if (args.Length == 0 || args[0] is "-h" or "--help" or "help")
           scene <clock|game|work|read|cats|dogs|memes|cyber|waves> [#RRGGBB]
           color <#RRGGBB>                      屏幕主题色
           sync                                 屏幕颜色同步氛围灯
+          time                                 同步电脑本地时间到音响时钟
           volume [0-16]                        查询/设置硬件音量
           light <breathing|colortide|static|ripple|flow|dynamic> [#RRGGBB] [low|medium|high] [1-10]
           light on|off
@@ -111,6 +112,11 @@ try
 
         case "sync":
             Console.WriteLine(await device.SyncScreenColorWithAmbientAsync() ? "已同步" : "读取灯光颜色失败");
+            break;
+
+        case "time":
+            var (timeOk, syncedAt) = await device.SyncTimeAsync();
+            Console.WriteLine(timeOk ? $"时钟已同步: {syncedAt:yyyy-MM-dd HH:mm:ss}" : "同步失败（设备未确认）");
             break;
 
         case "volume":

@@ -36,6 +36,7 @@ public sealed partial class SettingsPage : Page
         AutoRestoreToggle.IsOn = s.AutoRestoreScene;
         SelectByTag(RestoreSceneCombo, s.RestoreScene.ToString());
         RestoreDelayBox.Value = s.RestoreDelaySeconds;
+        AutoSyncTimeToggle.IsOn = s.AutoSyncTime;
         AutoStartToggle.IsOn = AppSettings.GetAutoStart();
 
         await PopulatePlayersAsync();
@@ -178,6 +179,13 @@ public sealed partial class SettingsPage : Page
         s.RestoreDelaySeconds = Math.Clamp((int)Math.Round(RestoreDelayBox.Value), 1, 300);
         if (RestoreSceneCombo.SelectedItem is ComboBoxItem { Tag: string tag } && Enum.TryParse<Scene>(tag, out var sc))
             s.RestoreScene = sc;
+        await SaveAndNotifyAsync();
+    }
+
+    private async void AutoSyncTimeToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        App.CurrentApp.Settings.AutoSyncTime = AutoSyncTimeToggle.IsOn;
         await SaveAndNotifyAsync();
     }
 

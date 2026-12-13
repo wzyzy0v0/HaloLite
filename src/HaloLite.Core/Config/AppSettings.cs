@@ -26,6 +26,7 @@ public sealed class AppSettings
     public AmbientBrightness AmbientBrightness { get; set; } = AmbientBrightness.Medium;
     public int AmbientSpeed { get; set; } = 5;
     public bool AmbientEnabled { get; set; } = true;
+    public bool AutoSyncTime { get; set; } = true;
 
     public static readonly string SettingsDir =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HaloLite");

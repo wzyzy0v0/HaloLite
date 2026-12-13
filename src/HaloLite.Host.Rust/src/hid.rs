@@ -18,6 +18,7 @@ use windows::Win32::Storage::FileSystem::{
     FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
 };
 use windows::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
+use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
 
 pub struct HaloDevice {
@@ -266,5 +267,23 @@ impl HaloDevice {
             protocol::text_layout_packet(layout, color),
             protocol::text_packet(text),
         ])
+    }
+
+    pub fn sync_time(&self) -> Result<(bool, String), String> {
+        let st = unsafe { GetLocalTime() };
+        let pkt = protocol::time_sync_packet(
+            st.wYear,
+            st.wMonth as u8,
+            st.wDay as u8,
+            st.wHour as u8,
+            st.wMinute as u8,
+            st.wSecond as u8,
+        );
+        let time_str = format!(
+            "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
+            st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond
+        );
+        let ack = self.query(&pkt, 1000)?.map(|r| protocol::parse_time_sync_ack(&r)).unwrap_or(false);
+        Ok((ack, time_str))
     }
 }

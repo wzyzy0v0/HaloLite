@@ -21,6 +21,7 @@ public class HaloProtocolTests
             HaloProtocol.AmbientPower(true),
             HaloProtocol.VolumeQuery(),
             HaloProtocol.VolumeSet(10),
+            HaloProtocol.TimeSync(new DateTime(2026, 10, 25, 15, 25, 13)),
         ];
         Assert.All(packets, p => Assert.Equal(HaloProtocol.PacketLength, p.Length));
     }
@@ -123,4 +124,18 @@ public class HaloProtocolTests
     [InlineData("一二三四五六七八九十一二三四五六七", false)]
     [InlineData("Hello world", true)]
     public void FitsScreen(string text, bool expected) => Assert.Equal(expected, HaloProtocol.FitsScreen(text));
+
+    [Fact]
+    public void TimeSyncMatchesOfficialCapture()
+    {
+        var pkt = HaloProtocol.TimeSync(new DateTime(2026, 10, 25, 15, 25, 13));
+        Assert.Equal(new byte[] { 0x2E, 0xAA, 0xED, 0x77, 0x00, 0x09 }, pkt[..6]);
+        Assert.Equal(new byte[] { 0x07, 0xEA, 0x0A, 0x19, 0x0F, 0x19, 0x0D, 0x00, 0x01 }, pkt[6..15]);
+        int sum = 0;
+        for (int i = 1; i < 15; i++) sum += pkt[i];
+        Assert.Equal((byte)sum, pkt[15]);
+
+        byte[] ack = [0x2F, 0xBB, 0xEC, 0x77, 0x00, 0x01, 0x01, 0x20];
+        Assert.True(HaloProtocol.TryParseTimeSyncAck(ack));
+    }
 }

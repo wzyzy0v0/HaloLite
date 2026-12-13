@@ -16,6 +16,7 @@ pub const CMD_VOLUME_QUERY: u8 = 0x66;
 pub const CMD_VOLUME_SET: u8 = 0x67;
 pub const CMD_AMBIENT_QUERY: u8 = 0x6A;
 pub const CMD_AMBIENT_SET: u8 = 0x6B;
+pub const CMD_TIME_SYNC: u8 = 0x77;
 pub const CMD_TEXT_SET: u8 = 0xE8;
 pub const CMD_PIXEL_SET: u8 = 0xEF;
 
@@ -242,6 +243,27 @@ pub fn volume_query_packet() -> [u8; PACKET_LENGTH] {
 
 pub fn volume_set_packet(vol: i32) -> [u8; PACKET_LENGTH] {
     build_packet(CMD_VOLUME_SET, &[vol.clamp(0, MAX_HARDWARE_VOLUME) as u8])
+}
+
+pub fn time_sync_packet(year: u16, month: u8, day: u8, hour: u8, minute: u8, second: u8) -> [u8; PACKET_LENGTH] {
+    build_packet(
+        CMD_TIME_SYNC,
+        &[
+            (year >> 8) as u8,
+            (year & 0xFF) as u8,
+            month,
+            day,
+            hour,
+            minute,
+            second,
+            0x00,
+            0x01,
+        ],
+    )
+}
+
+pub fn parse_time_sync_ack(report: &[u8]) -> bool {
+    parse_response(report, CMD_TIME_SYNC).and_then(|p| p.first().copied()) == Some(0x01)
 }
 
 pub fn is_ambient_set(packet: &[u8]) -> bool {

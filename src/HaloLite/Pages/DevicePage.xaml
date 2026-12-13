@@ -46,6 +46,7 @@
                                 </StackPanel>
                             </Button>
                             <Button Content="同步氛围灯颜色" Click="SyncScreenColor_Click" />
+                            <Button Content="同步时间" Click="SyncTime_Click" />
                         </StackPanel>
                     </Grid>
 

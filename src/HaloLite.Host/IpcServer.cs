@@ -190,6 +190,14 @@ internal sealed class IpcServer(LyricsEngine engine, Func<AppSettings> getSettin
                     return new IpcResponse(ok, ok ? null : "设备未连接");
                 }
 
+                case "sync_time":
+                {
+                    var res = await engine.RunOnDeviceAsync(d => d.SyncTimeAsync()).ConfigureAwait(false);
+                    return res.Ok
+                        ? new IpcResponse(true, Message: res.SyncedAt.ToString("yyyy-MM-dd HH:mm:ss"))
+                        : new IpcResponse(false, "设备未连接或未确认时钟同步");
+                }
+
                 case "exit":
                     requestExit();
                     return new IpcResponse(true);

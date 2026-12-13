@@ -58,4 +58,12 @@ public static class HaloDeviceExtensions
         await d.SetScreenColorAsync(c.Value).ConfigureAwait(false);
         return true;
     }
+
+    /// <summary>同步本地时间到音响硬件时钟（0x77），返回设备是否确认成功。</summary>
+    public static async Task<(bool Ok, DateTime SyncedAt)> SyncTimeAsync(this HaloDevice d, DateTime? time = null)
+    {
+        var now = time ?? DateTime.Now;
+        var resp = await d.QueryAsync(HaloProtocol.TimeSync(now)).ConfigureAwait(false);
+        return (resp is not null && HaloProtocol.TryParseTimeSyncAck(resp), now);
+    }
 }

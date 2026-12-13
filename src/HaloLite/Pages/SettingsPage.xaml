@@ -175,6 +175,20 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="自动同步音响时间" Style="{ThemeResource BodyTextBlockStyle}" />
+                        <TextBlock Text="连接音响时及每小时自动将电脑本地时间同步到音响时钟" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="AutoSyncTimeToggle" Grid.Column="1" OnContent="开" OffContent="关" MinWidth="0" VerticalAlignment="Center" Toggled="AutoSyncTimeToggle_Toggled" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
                         <TextBlock Text="开机自动启动（轻量后台托盘运行）" Style="{ThemeResource BodyTextBlockStyle}" />
                         <TextBlock Text="仅启动 HaloLite.Host 后台托盘，不加载界面窗口" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
