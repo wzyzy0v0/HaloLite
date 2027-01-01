@@ -224,7 +224,7 @@ public sealed partial class SettingsPage : Page
         var eulaPath = Path.Combine(AppContext.BaseDirectory, "EULA.txt");
         var eula = File.Exists(eulaPath)
             ? File.ReadAllText(eulaPath)
-            : "本软件基于 MIT License 开源，按“现状”免费提供，与漫步者（EDIFIER）无任何官方关联。完整用户协议请见安装目录或 GitHub 仓库中的 EULA.txt。";
+            : "本软件基于 MITNC-1.0（MIT + No Claude）协议开源，按“现状”免费提供，与漫步者（EDIFIER）无任何官方关联。完整用户协议请见安装目录或 GitHub 仓库中的 EULA.txt。";
 
         var dialog = new ContentDialog
         {

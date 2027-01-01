@@ -4,7 +4,7 @@ fn main() {
     res.set_icon("../../assets/HaloLite.ico");
     res.set("ProductName", "HaloLite");
     res.set("FileDescription", "HaloLite Background Host (Rust)");
-    res.set("LegalCopyright", "MIT License");
+    res.set("LegalCopyright", "MITNC-1.0");
     if let Err(e) = res.compile() {
         eprintln!("winres warning: {e}");
     }

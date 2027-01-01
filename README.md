@@ -6,11 +6,11 @@
     <a href="https://github.com/wzyzy0v0/HaloLite/releases/latest"><img src="https://img.shields.io/github/v/release/wzyzy0v0/HaloLite?style=flat-square" alt="Release" /></a>
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square" alt="Windows" />
     <img src="https://img.shields.io/badge/Linux-x64%20%2F%20ARM64-FCC624?style=flat-square" alt="Linux" />
-    <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT" />
+    <img src="https://img.shields.io/badge/License-MITNC--1.0-green?style=flat-square" alt="MITNC-1.0" />
   </p>
 </div>
 
-> 本项目以 MIT 协议开源，为第三方独立开发的社区软件，与漫步者（EDIFIER）或「花再」品牌无任何官方关联。歌词数据实时获取自公开第三方接口并仅用于个人桌面欣赏，详见 [EULA.txt](./EULA.txt)。
+> 本项目以 MITNC-1.0（MIT + No Claude）协议开源，为第三方独立开发的社区软件，与漫步者（EDIFIER）或「花再」品牌无任何官方关联。歌词数据实时获取自公开第三方接口并仅用于个人桌面欣赏，详见 [EULA.txt](./EULA.txt)。
 
 ## 下载安装
 
@@ -87,4 +87,4 @@ HaloLite 是个人开发的非官方开源工具，与漫步者（EDIFIER）及�
 
 ## License
 
-[MIT](./LICENSE)
+[MITNC-1.0](./LICENSE)
